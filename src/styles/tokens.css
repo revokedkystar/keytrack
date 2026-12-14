@@ -1,0 +1,180 @@
+/*
+ * keytrack design tokens. The only file allowed to hold raw colour, radius, type and motion values.
+ * Dark is the default theme; light applies via [data-theme="light"] (set before first paint by the
+ * inline theme script in the root layout) or via prefers-color-scheme when no choice is stored.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-grouped: #000000;
+  --surface: #1c1c1e;
+  --surface-elevated: #2c2c2e;
+  --surface-raised: #3a3a3c;
+  --separator: rgba(255, 255, 255, 0.12);
+  --text: #ffffff;
+  --text-secondary: rgba(235, 235, 245, 0.6);
+  --text-tertiary: rgba(235, 235, 245, 0.38);
+  --fill: rgba(118, 118, 128, 0.24);
+  --fill-strong: rgba(118, 118, 128, 0.36);
+
+  /* Apple system red. Graphics and selection use --accent. */
+  --accent: #ff453a;
+  /* Text in accent colour: #ff453a already passes AA on dark surfaces. */
+  --accent-text: #ff453a;
+  /* White label on a filled accent button needs a deeper red to reach AA (see docs/decisions.md). */
+  --accent-fill: #d70015;
+  --accent-tint: rgba(255, 69, 58, 0.16);
+  --accent-area: rgba(255, 69, 58, 0.14);
+  --on-accent: #ffffff;
+
+  --material: rgba(28, 28, 30, 0.72);
+  --material-opaque: #1c1c1e;
+  --material-thick: rgba(28, 28, 30, 0.88);
+  --scrim: rgba(0, 0, 0, 0.48);
+  --lightbox: #000000;
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-muted: rgba(235, 235, 245, 0.45);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --bg-grouped: #f2f2f7;
+  --surface: #ffffff;
+  --surface-elevated: #f2f2f7;
+  --surface-raised: #e5e5ea;
+  --separator: rgba(60, 60, 67, 0.18);
+  --text: #000000;
+  /* Apple uses 0.6 alpha; raised to 0.75 so footnotes reach WCAG AA on white (docs/decisions.md). */
+  --text-secondary: rgba(60, 60, 67, 0.75);
+  --text-tertiary: rgba(60, 60, 67, 0.45);
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-strong: rgba(118, 118, 128, 0.2);
+
+  --accent: #ff3b30;
+  /* #ff3b30 is 3.5:1 on white, so accent text uses Apple's high-contrast red. */
+  --accent-text: #d70015;
+  --accent-fill: #d70015;
+  --accent-tint: rgba(255, 59, 48, 0.12);
+  --accent-area: rgba(255, 59, 48, 0.12);
+  --on-accent: #ffffff;
+
+  --material: rgba(249, 249, 249, 0.78);
+  --material-opaque: #f9f9f9;
+  --material-thick: rgba(255, 255, 255, 0.9);
+  --scrim: rgba(0, 0, 0, 0.32);
+  --lightbox: #000000;
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  --chart-grid: rgba(60, 60, 67, 0.1);
+  --chart-muted: rgba(60, 60, 67, 0.6);
+}
+
+/* Static tokens registered with Tailwind, so rounded-card, ease-spring etc. exist as utilities. */
+@theme {
+  --radius-control: 10px;
+  --radius-small: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-sheet: 24px;
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* No stored choice and no script yet: follow the OS. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-grouped: #f2f2f7;
+    --surface: #ffffff;
+    --surface-elevated: #f2f2f7;
+    --surface-raised: #e5e5ea;
+    --separator: rgba(60, 60, 67, 0.18);
+    --text: #000000;
+    --text-secondary: rgba(60, 60, 67, 0.75);
+    --text-tertiary: rgba(60, 60, 67, 0.45);
+    --fill: rgba(118, 118, 128, 0.12);
+    --fill-strong: rgba(118, 118, 128, 0.2);
+    --accent: #ff3b30;
+    --accent-text: #d70015;
+    --accent-fill: #d70015;
+    --accent-tint: rgba(255, 59, 48, 0.12);
+    --accent-area: rgba(255, 59, 48, 0.12);
+    --material: rgba(249, 249, 249, 0.78);
+    --material-opaque: #f9f9f9;
+    --material-thick: rgba(255, 255, 255, 0.9);
+    --scrim: rgba(0, 0, 0, 0.32);
+    --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+    --chart-grid: rgba(60, 60, 67, 0.1);
+    --chart-muted: rgba(60, 60, 67, 0.6);
+  }
+}
+
+:root {
+  --hairline: 0.5px;
+
+  /* Materials */
+  --material-blur: 20px;
+
+  /* Layout */
+  --gutter: 16px;
+  --content-max: 1200px;
+  --sidebar-width: 248px;
+  --toolbar-height: 52px;
+  --tabbar-height: 50px;
+  --control-height: 44px;
+
+  /* Type: body is 17px on mobile and 15px on desktop */
+  --type-body-size: 17px;
+  --type-body-leading: 22px;
+
+  /* Motion */
+  --duration-fast: 200ms;
+  --duration-base: 350ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+    --control-height: 36px;
+    --type-body-size: 15px;
+    --type-body-leading: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+/* Swap translucent materials for opaque surfaces when blur is unwanted or unsupported. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme] {
+    --material: var(--material-opaque);
+    --material-thick: var(--material-opaque);
+    --material-blur: 0px;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-theme] {
+    --material: var(--material-opaque);
+    --material-thick: var(--material-opaque);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

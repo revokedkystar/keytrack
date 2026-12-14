@@ -1,0 +1,12 @@
+.next
+node_modules
+pnpm-lock.yaml
+drizzle/meta
+test-results
+playwright-report
+public
+CLAUDE.md
+PRD.md
+ARCHITECTURE.md
+AGENTS.md
+pnpm-workspace.yaml
