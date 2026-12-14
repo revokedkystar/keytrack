@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
@@ -34,7 +35,10 @@ export function pgliteDataDir(url: string): string {
 
 export function openDatabase(url: string, maxConnections: number): DatabaseHandle {
   if (isPgliteUrl(url)) {
-    const client = new PGlite(pgliteDataDir(url));
+    const dataDir = pgliteDataDir(url);
+    // PGlite creates its own folder but not missing parents, which a fresh clone has no .data/ for.
+    if (!dataDir.includes("://")) mkdirSync(dataDir, { recursive: true });
+    const client = new PGlite(dataDir);
     return {
       db: drizzlePglite(client, { schema, casing: "snake_case" }),
       kind: "pglite",

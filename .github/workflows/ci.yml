@@ -49,6 +49,8 @@ jobs:
           --health-retries 10
     env:
       CI: true
+      # Use the Postgres service above, not the PGlite folder from .env.example.
+      DATABASE_URL: postgres://keytrack:keytrack@localhost:5432/keytrack
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
