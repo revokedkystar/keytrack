@@ -12,10 +12,22 @@ const SECTION_TITLES: Record<string, string> = {
   diary_entries: "Diary",
   projects: "Projects",
   project_assets: "Project files",
+  college_items: "College",
+  college_files: "College files",
+  college_evidence: "Evidence",
+  college_evidence_files: "Evidence files",
 };
 
 /** Long Markdown fields render as body text rather than as a bullet. */
-const BODY_FIELDS = new Set(["contentMd", "buildLogMd", "notes", "summary", "caption"]);
+const BODY_FIELDS = new Set([
+  "contentMd",
+  "buildLogMd",
+  "notes",
+  "summary",
+  "caption",
+  "notesMd",
+  "descriptionMd",
+]);
 const HEADING_FIELDS = ["title", "fileName", "slug", "id"] as const;
 
 export function serialiseValue(value: unknown): string {

@@ -225,6 +225,65 @@ export const ATTACH_COLLEGE_FILE_SCHEMA = z.object({
 });
 export type AttachCollegeFileInput = z.infer<typeof ATTACH_COLLEGE_FILE_SCHEMA>;
 
+/* Evidence (OneFile) */
+
+export const EVIDENCE_SOURCES = ["manual", "onefile"] as const;
+export type EvidenceSource = (typeof EVIDENCE_SOURCES)[number];
+
+/** Rows per import request, so a large export stays under the Server Action body limit. */
+export const EVIDENCE_IMPORT_BATCH_SIZE = 100;
+
+function optionalText(max: number, message: string) {
+  return z
+    .string()
+    .trim()
+    .max(max, message)
+    .nullish()
+    .transform((value) => (value ? value : null));
+}
+
+export const EVIDENCE_SCHEMA = z.object({
+  title: TITLE,
+  evidenceDate: ISO_DATE,
+  module: optionalText(120, "Keep the module name under 120 characters."),
+  externalRef: optionalText(120, "Keep the reference under 120 characters."),
+  criteria: z
+    .array(z.string().trim().min(1).max(40, "Keep each criterion under 40 characters."))
+    .max(30, "Use up to 30 criteria.")
+    .default([]),
+  offTheJobMinutes: z
+    .number()
+    .int()
+    .min(0, "Time cannot be negative.")
+    .max(100_000, "That time is too long.")
+    .nullish()
+    .transform((value) => value ?? null),
+  descriptionMd: z.string().max(100_000, "This description is too long.").default(""),
+});
+export type EvidenceInput = z.infer<typeof EVIDENCE_SCHEMA>;
+
+export const EVIDENCE_UPDATE_SCHEMA = EVIDENCE_SCHEMA.extend(ID_SCHEMA.shape);
+export type EvidenceUpdateInput = z.infer<typeof EVIDENCE_UPDATE_SCHEMA>;
+
+export const EVIDENCE_IMPORT_SCHEMA = z.object({
+  rows: z
+    .array(EVIDENCE_SCHEMA)
+    .min(1, "There is nothing to import.")
+    .max(EVIDENCE_IMPORT_BATCH_SIZE, "Import at most 100 rows at a time."),
+});
+export type EvidenceImportInput = z.infer<typeof EVIDENCE_IMPORT_SCHEMA>;
+
+export const ATTACH_EVIDENCE_FILE_SCHEMA = z.object({
+  evidenceId: z.uuid(),
+  storageKey: z
+    .string()
+    .refine((key) => isValidStorageKey(key, "college"), "Upload the file again."),
+  fileName: z.string().trim().min(1).max(255),
+  fileSizeBytes: z.number().int().positive().max(MAX_UPLOAD_BYTES.college),
+  mimeType: z.string().min(1).max(128),
+});
+export type AttachEvidenceFileInput = z.infer<typeof ATTACH_EVIDENCE_FILE_SCHEMA>;
+
 /* Search */
 
 export const SEARCH_SCHEMA = z.object({ q: z.string().trim().min(2).max(100) });

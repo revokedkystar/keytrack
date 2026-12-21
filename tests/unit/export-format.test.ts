@@ -8,6 +8,8 @@ describe("export", () => {
   it("covers every table in the schema", () => {
     expect(Object.keys(EXPORTABLE_TABLES).sort()).toEqual(
       [
+        "college_evidence",
+        "college_evidence_files",
         "college_files",
         "college_items",
         "diary_entries",

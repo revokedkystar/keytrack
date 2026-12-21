@@ -3,6 +3,7 @@
 import {
   ChartLine,
   Folder,
+  ClipboardCheck,
   GraduationCap,
   Image as ImageIcon,
   NotebookPen,
@@ -19,6 +20,7 @@ import { ICON_PROPS_SMALL } from "@/components/ui/icon";
 const KIND_ICONS: Record<SearchResultKind, typeof Search> = {
   progress: ChartLine,
   college: GraduationCap,
+  evidence: ClipboardCheck,
   photo: ImageIcon,
   diary: NotebookPen,
   project: Folder,

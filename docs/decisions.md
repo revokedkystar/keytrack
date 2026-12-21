@@ -57,6 +57,20 @@ and notes with a module or unit, date, status and optional grade. `college_files
 Both are added by migration `0002`. The single date means the due date while work is open and the
 hand-in date once it is submitted, so open items past their date are flagged as overdue.
 
+**OneFile evidence is imported from a CSV export.** OneFile has no API that an apprentice can use,
+so College has an Evidence view that reads a CSV export. Column names vary by provider and report,
+so the importer guesses the match from the header names and the owner confirms it, with a preview,
+before anything is saved. Excel files must be saved as CSV first, which avoids adding a spreadsheet
+parsing dependency. Dates are read day-first (UK). A bare number of hours is read as hours.
+`college_evidence` has a unique index on (`source`, `external_ref`), so importing the same export
+again updates entries instead of duplicating them. That update overwrites edits to imported fields,
+because OneFile stays the source of truth. Rows without a reference are skipped when an imported
+entry with the same title and date exists. Rows go to the server in batches of 100 to stay under
+the Server Action body limit. Photos and documents for an entry live in `college_evidence_files`,
+under the private `college/` storage namespace. Photos show as thumbnails through short-lived signed
+links. HEIC photos are listed as downloads because most browsers cannot display them. Added by
+migration `0003`.
+
 **The tab bar keeps five items.** CLAUDE.md caps the iOS tab bar at five. With College added, Projects
 leaves the tab bar on mobile and appears in the More sheet, because project work is mostly done at a
 desk. The desktop sidebar shows all six.

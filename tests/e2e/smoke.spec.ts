@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const MODULE_PATHS = ["/", "/progress", "/college", "/photos", "/diary", "/projects"] as const;
+const MODULE_PATHS = [
+  "/",
+  "/progress",
+  "/college",
+  "/college/evidence",
+  "/photos",
+  "/diary",
+  "/projects",
+] as const;
 
 /** Total entries from the chart caption, or 0 while the empty state is showing. */
 async function readEntryCount(page: Page): Promise<number> {
@@ -46,4 +54,33 @@ test("adding a progress entry updates the chart", async ({ page }, testInfo) => 
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("button", { name: "Delete entry" }).click();
   await expect.poll(() => readEntryCount(page)).toBe(before);
+});
+
+test("importing a OneFile CSV creates evidence entries", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "1280-dark", "Write path covered by the 1280-dark project.");
+
+  const ref = `SMOKE-${Date.now()}`;
+  const csv = [
+    "Evidence Ref,Evidence Title,Activity Date,Mapped KSBs,Off The Job Hours",
+    `${ref},Smoke import ${ref},12/03/2026,"K1, S2",1.5`,
+  ].join("\n");
+
+  await page.goto("/college/evidence");
+  await page.getByRole("button", { name: "Import" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("OneFile export")
+    .setInputFiles({ name: "onefile.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(dialog.getByText(`Smoke import ${ref}`)).toBeVisible();
+  await dialog.getByRole("button", { name: "Import 1 entry" }).click();
+  await expect(dialog.getByText("1 entry added, 0 entries updated.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Done" }).click();
+
+  await page.getByRole("link", { name: new RegExp(`Smoke import ${ref}`) }).click();
+  await expect(page.getByText(`Ref ${ref}`)).toBeVisible();
+  await expect(page.getByText("1 h 30 min off the job", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete evidence" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete evidence" }).click();
+  await expect(page).toHaveURL(/\/college\/evidence$/);
 });

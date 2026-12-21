@@ -18,6 +18,11 @@ type FileDropzoneProps = {
   target: Record<string, string>;
   hint: string;
   inputLabel: string;
+  /** Limits the picker, e.g. "image/*". The server still checks every type. */
+  accept?: string;
+  /** Adds a Take photo button that opens the rear camera on phones. */
+  allowCamera?: boolean;
+  buttonLabel?: string;
 };
 
 /** Drop or pick files. Each one goes straight to storage with a presigned URL, then is attached. */
@@ -27,8 +32,12 @@ export function FileDropzone({
   target,
   hint,
   inputLabel,
+  accept,
+  allowCamera = false,
+  buttonLabel = "Add files",
 }: FileDropzoneProps): React.ReactElement {
   const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState<Progress[]>([]);
   const [isPending, startTransition] = useTransition();
@@ -86,18 +95,47 @@ export function FileDropzone({
         aria-hidden
       />
       <p className="text-subheadline text-label-secondary">{hint}</p>
-      <Button
-        variant="tinted"
-        size="small"
-        onClick={() => input.current?.click()}
-        disabled={isPending}
-      >
-        {isPending ? "Uploading" : "Add files"}
-      </Button>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button
+          variant="tinted"
+          size="small"
+          onClick={() => input.current?.click()}
+          disabled={isPending}
+        >
+          {isPending ? "Uploading" : buttonLabel}
+        </Button>
+        {allowCamera ? (
+          <Button
+            variant="gray"
+            size="small"
+            className="md:hidden"
+            onClick={() => camera.current?.click()}
+            disabled={isPending}
+          >
+            Take photo
+          </Button>
+        ) : null}
+      </div>
+      {allowCamera ? (
+        <input
+          ref={camera}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Take a photo"
+          onChange={(event) => {
+            upload(event.target.files);
+            event.target.value = "";
+          }}
+        />
+      ) : null}
       <input
         ref={input}
         type="file"
         multiple
+        accept={accept}
         className="sr-only"
         aria-label={inputLabel}
         onChange={(event) => {

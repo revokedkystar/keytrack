@@ -7,6 +7,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  uniqueIndex,
   text,
   timestamp,
   uuid,
@@ -15,8 +16,8 @@ import {
 
 /*
  * Tables follow ARCHITECTURE.md section 5. snake_case columns are mapped to camelCase fields here
- * and nowhere else. rate_limits throttles upload requests, and college_items and college_files hold the
- * College module; all three are additions (docs/decisions.md).
+ * and nowhere else. rate_limits throttles upload requests, and the college_* tables hold the College
+ * module (coursework and OneFile evidence); all of them are additions (docs/decisions.md).
  */
 
 export const MEDIA_TYPES = ["image", "video"] as const;
@@ -164,6 +165,51 @@ export const collegeFiles = pgTable(
   (table) => [index("college_files_item_id_idx").on(table.itemId)],
 );
 
+/**
+ * Apprenticeship evidence: entries imported from a OneFile export or added by hand, each with
+ * photos and documents. external_ref is OneFile's own reference, so re-importing updates rows
+ * instead of duplicating them (Postgres treats NULL refs as distinct, so hand-made rows never clash).
+ */
+export const collegeEvidence = pgTable(
+  "college_evidence",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: varchar("title", { length: 160 }).notNull(),
+    evidenceDate: date("evidence_date", { mode: "string" }).notNull(),
+    module: varchar("module", { length: 120 }),
+    source: varchar("source", { length: 16 }).notNull().default("manual"),
+    externalRef: varchar("external_ref", { length: 120 }),
+    /** Knowledge, skills and behaviours (KSBs) or assessment criteria, as written, e.g. "K3". */
+    criteria: text("criteria")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    offTheJobMinutes: integer("off_the_job_minutes"),
+    descriptionMd: text("description_md").notNull().default(""),
+    ...timestamps,
+  },
+  (table) => [
+    index("college_evidence_date_idx").on(table.evidenceDate),
+    uniqueIndex("college_evidence_source_ref_idx").on(table.source, table.externalRef),
+  ],
+);
+
+export const collegeEvidenceFiles = pgTable(
+  "college_evidence_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    evidenceId: uuid("evidence_id")
+      .notNull()
+      .references(() => collegeEvidence.id, { onDelete: "cascade" }),
+    fileName: varchar("file_name", { length: 255 }).notNull(),
+    fileSizeBytes: bigint("file_size_bytes", { mode: "number" }).notNull(),
+    mimeType: varchar("mime_type", { length: 128 }).notNull(),
+    storageKey: varchar("storage_key", { length: 255 }).notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("college_evidence_files_evidence_id_idx").on(table.evidenceId)],
+);
+
 export const rateLimits = pgTable("rate_limits", {
   key: varchar("key", { length: 160 }).primaryKey(),
   count: integer("count").notNull().default(0),
@@ -177,6 +223,7 @@ export type ProjectRow = typeof projects.$inferSelect;
 export type ProjectAssetRow = typeof projectAssets.$inferSelect;
 export type CollegeItemRow = typeof collegeItems.$inferSelect;
 export type CollegeFileRow = typeof collegeFiles.$inferSelect;
+export type CollegeEvidenceRow = typeof collegeEvidence.$inferSelect;
 
 /** Tables exported by /api/export. Adding a table here keeps the export complete. */
 export const EXPORTABLE_TABLES = {
@@ -187,4 +234,6 @@ export const EXPORTABLE_TABLES = {
   project_assets: projectAssets,
   college_items: collegeItems,
   college_files: collegeFiles,
+  college_evidence: collegeEvidence,
+  college_evidence_files: collegeEvidenceFiles,
 } as const;

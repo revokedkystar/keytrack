@@ -89,6 +89,11 @@ Everything is edited in the app.
 - **College:** add an assignment, coursework or notes with its module or unit, date, status and
   grade. Each item opens on its own page, where you can attach PDFs, documents, slides or
   screenshots, and keep Markdown notes. Deleting an item also deletes its files.
+- **Evidence (College, Evidence tab):** export your evidence or learning journal from OneFile as a
+  spreadsheet, save it as CSV, then use **Import**. Check the column match and preview, then
+  import. Importing the same export again updates entries rather than duplicating them. You can also
+  use **Add evidence** for an entry made outside OneFile. Each entry has photos (with **Take photo**
+  on a phone) and documents, plus its criteria or KSBs and off-the-job hours.
 - **Photos:** upload by drag and drop, the file picker, or the camera on a phone. Files go straight
   to storage. Select a photo to open the lightbox, then edit its caption and location, or delete it.
   Deleting a photo also deletes the stored file.

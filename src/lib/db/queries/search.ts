@@ -1,10 +1,17 @@
 import "server-only";
 import { desc, ilike, or } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { collegeItems, diaryEntries, mediaItems, progressLogs, projects } from "@/lib/db/schema";
+import {
+  collegeEvidence,
+  collegeItems,
+  diaryEntries,
+  mediaItems,
+  progressLogs,
+  projects,
+} from "@/lib/db/schema";
 import { CATEGORY_LABELS } from "@/lib/format";
 
-export type SearchResultKind = "progress" | "college" | "photo" | "diary" | "project";
+export type SearchResultKind = "progress" | "college" | "evidence" | "photo" | "diary" | "project";
 
 export type SearchResult = {
   kind: SearchResultKind;
@@ -25,7 +32,7 @@ export async function searchEverything(query: string): Promise<SearchResult[]> {
   const db = getDb();
   const like = pattern(query);
 
-  const [logs, collegeRows, photos, entries, projectRows] = await Promise.all([
+  const [logs, collegeRows, evidenceRows, photos, entries, projectRows] = await Promise.all([
     db
       .select({ id: progressLogs.id, title: progressLogs.title, category: progressLogs.category })
       .from(progressLogs)
@@ -43,6 +50,22 @@ export async function searchEverything(query: string): Promise<SearchResult[]> {
         ),
       )
       .orderBy(desc(collegeItems.itemDate))
+      .limit(PER_KIND),
+    db
+      .select({
+        id: collegeEvidence.id,
+        title: collegeEvidence.title,
+        ref: collegeEvidence.externalRef,
+      })
+      .from(collegeEvidence)
+      .where(
+        or(
+          ilike(collegeEvidence.title, like),
+          ilike(collegeEvidence.externalRef, like),
+          ilike(collegeEvidence.descriptionMd, like),
+        ),
+      )
+      .orderBy(desc(collegeEvidence.evidenceDate))
       .limit(PER_KIND),
     db
       .select({ id: mediaItems.id, title: mediaItems.title, tag: mediaItems.locationTag })
@@ -83,6 +106,13 @@ export async function searchEverything(query: string): Promise<SearchResult[]> {
       title: item.title,
       detail: item.module,
       href: `/college/${item.id}`,
+    })),
+    ...evidenceRows.map((item) => ({
+      kind: "evidence" as const,
+      id: item.id,
+      title: item.title,
+      detail: item.ref ? `Evidence, ref ${item.ref}` : "Evidence",
+      href: `/college/evidence/${item.id}`,
     })),
     ...photos.map((photo) => ({
       kind: "photo" as const,

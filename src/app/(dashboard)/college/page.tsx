@@ -8,6 +8,7 @@ import { COLLEGE_STATUS_LABELS, todayDayKey } from "@/lib/format";
 import { COLLEGE_FILTER_SCHEMA, COLLEGE_STATUSES, type CollegeFilter } from "@/lib/validators";
 import { CollegeList } from "@/components/college/CollegeList";
 import { CollegeSkeleton } from "@/components/college/CollegeSkeleton";
+import { CollegeViewNav } from "@/components/college/CollegeViewNav";
 import { NewCollegeItemButton } from "@/components/college/NewCollegeItemButton";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,7 +21,7 @@ export default function CollegePage({ searchParams }: PageProps<"/college">): Re
     <>
       <PageHeader
         title="College"
-        description="Assignments, coursework and notes, grouped by module."
+        description="Assignments, coursework and notes, grouped by module, plus your OneFile evidence."
         action={
           <Suspense fallback={null}>
             <NewItemAction />
@@ -56,6 +57,7 @@ async function CollegeContent({
 
   return (
     <div className="flex flex-col gap-4">
+      <CollegeViewNav view="coursework" />
       <SegmentedNav
         label="Filter by status"
         className="self-start"

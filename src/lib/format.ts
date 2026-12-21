@@ -97,3 +97,16 @@ export function collegeDateLabel(status: string, itemDate: string, todayKey: str
   if (!isOpen) return `Handed in ${date}`;
   return itemDate < todayKey ? `Overdue, due ${date}` : `Due ${date}`;
 }
+
+export const EVIDENCE_SOURCE_LABELS: Record<string, string> = {
+  manual: "Added here",
+  onefile: "OneFile",
+};
+
+/** 90 becomes "1 h 30 min", 45 becomes "45 min", 120 becomes "2 h". */
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${formatMetric(hours)} h` : `${formatMetric(hours)} h ${rest} min`;
+}
